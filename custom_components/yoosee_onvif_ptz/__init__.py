@@ -121,18 +121,20 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         speed: float | None = None,
         duration: float | None = None,
     ) -> None:
+        # Ưu tiên thông số từ OptionsFlow (bánh răng), fallback về entry.data
+        opts = {**entry.data, **entry.options}
         host = entry.data[CONF_HOST]
         port = entry.data.get(CONF_PORT, DEFAULT_PORT)
-        token = entry.data.get(CONF_PROFILE_TOKEN, DEFAULT_PROFILE_TOKEN)
+        token = opts.get(CONF_PROFILE_TOKEN, DEFAULT_PROFILE_TOKEN)
         entry_speed = float(
             speed
             if speed is not None
-            else entry.data.get(CONF_DEFAULT_SPEED, DEFAULT_SPEED)
+            else opts.get(CONF_DEFAULT_SPEED, DEFAULT_SPEED)
         )
         entry_duration = float(
             duration
             if duration is not None
-            else entry.data.get(CONF_DEFAULT_DURATION, DEFAULT_DURATION)
+            else opts.get(CONF_DEFAULT_DURATION, DEFAULT_DURATION)
         )
         url = f"http://{host}:{port}/onvif/ptz_service"
 
@@ -164,57 +166,10 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                     await asyncio.sleep(entry_duration)
                     await _post_soap(session, url, _build_stop_xml(token))
             except asyncio.CancelledError:
-                # Đảm bảo dừng gọn khi bị lệnh mới ghi đè
                 pass
 
         active_tasks[entry.entry_id] = hass.async_create_task(_run_pulse())
 
     hass.data[DOMAIN]["execute_ptz"] = async_execute_ptz
 
-    async def handle_move(call: ServiceCall) -> None:
-        entries = _resolve_target_entries(hass, call)
-        if not entries:
-            _LOGGER.warning("No yoosee_onvif_ptz config entries matched target")
-            return
-
-        tasks = [
-            async_execute_ptz(
-                entry=entry,
-                direction=call.data.get("direction"),
-                x=call.data.get("x"),
-                y=call.data.get("y"),
-                speed=call.data.get("speed"),
-                duration=call.data.get("duration"),
-            )
-            for entry in entries
-        ]
-        await asyncio.gather(*tasks)
-
-    hass.services.async_register(
-        DOMAIN, SERVICE_MOVE, handle_move, schema=SERVICE_MOVE_SCHEMA
-    )
-    return True
-
-
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    device_registry = dr.async_get(hass)
-    device_registry.async_get_or_create(
-        config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.title,
-        manufacturer="Yoosee / ONVIF",
-        model="gSOAP PTZ",
-        configuration_url=(
-            f"http://{entry.data[CONF_HOST]}:{entry.data.get(CONF_PORT, DEFAULT_PORT)}"
-        ),
-    )
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    return True
-
-
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    active_tasks: dict[str, asyncio.Task] = hass.data.get(DOMAIN, {}).get("tasks", {})
-    prev_task = active_tasks.pop(entry.entry_id, None)
-    if prev_task and not prev_task.done():
-        prev_task.cancel()
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    async def handle_move(
