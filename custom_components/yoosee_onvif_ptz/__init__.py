@@ -13,11 +13,13 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import (
     CONF_DEFAULT_DURATION,
     CONF_DEFAULT_SPEED,
-    CONF_INVERT_PTZ,
+    CONF_INVERT_PAN,
+    CONF_INVERT_TILT,
     CONF_PORT,
     CONF_PROFILE_TOKEN,
     DEFAULT_DURATION,
-    DEFAULT_INVERT_PTZ,
+    DEFAULT_INVERT_PAN,
+    DEFAULT_INVERT_TILT,
     DEFAULT_PORT,
     DEFAULT_PROFILE_TOKEN,
     DEFAULT_SPEED,
@@ -135,8 +137,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             if duration is not None
             else opts.get(CONF_DEFAULT_DURATION, DEFAULT_DURATION)
         )
-        invert_ptz = bool(opts.get(CONF_INVERT_PTZ, DEFAULT_INVERT_PTZ))
-        factor = -1.0 if invert_ptz else 1.0
+        pan_factor = -1.0 if opts.get(CONF_INVERT_PAN, DEFAULT_INVERT_PAN) else 1.0
+        tilt_factor = -1.0 if opts.get(CONF_INVERT_TILT, DEFAULT_INVERT_TILT) else 1.0
         url = f"http://{host}:{port}/onvif/ptz_service"
 
         prev_task = active_tasks.pop(entry.entry_id, None)
@@ -148,8 +150,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             return
 
         if x is not None or y is not None:
-            vx = float(x if x is not None else 0.0) * factor
-            vy = float(y if y is not None else 0.0) * factor
+            vx = float(x if x is not None else 0.0) * pan_factor
+            vy = float(y if y is not None else 0.0) * tilt_factor
         else:
             mapping = {
                 "up": (0.0, entry_speed),
@@ -158,8 +160,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                 "right": (entry_speed, 0.0),
             }
             raw_vx, raw_vy = mapping.get(direction or "", (0.0, 0.0))
-            vx = raw_vx * factor
-            vy = raw_vy * factor
+            vx = raw_vx * pan_factor
+            vy = raw_vy * tilt_factor
 
         async def _run_pulse() -> None:
             try:
