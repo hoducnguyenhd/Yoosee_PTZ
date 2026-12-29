@@ -1,0 +1,40 @@
+import json
+
+vi_translation = {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thêm Camera Yoosee",
+        "data": {
+          "name": "Tên thiết bị",
+          "host": "Địa chỉ IP / Host",
+          "port": "Cổng ONVIF",
+          "profile_token": "Profile Token",
+          "default_speed": "Tốc độ mặc định",
+          "default_duration": "Thời gian xung mặc định (giây)",
+          "invert_pan": "Đảo chiều ngang (Trái / Phải)",
+          "invert_tilt": "Đảo chiều dọc (Lên / Xuống)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tùy chọn Yoosee PTZ",
+        "data": {
+          "profile_token": "Profile Token",
+          "default_speed": "Tốc độ mặc định",
+          "default_duration": "Thời gian xung mặc định (giây)",
+          "invert_pan": "Đảo chiều ngang (Trái / Phải)",
+          "invert_tilt": "Đảo chiều dọc (Lên / Xuống)"
+        }
+      }
+    }
+  }
+}
+
+with open("vi.json", "w", encoding="utf-8") as f:
+    json.dump(vi_translation, f, ensure_ascii=False, indent=2)
+
+print("vi.json created successfully.")
