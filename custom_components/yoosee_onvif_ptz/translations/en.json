@@ -10,7 +10,8 @@
           "profile_token": "Profile Token",
           "default_speed": "Default Speed",
           "default_duration": "Default Pulse Duration (s)",
-          "invert_ptz": "Invert PTZ (Pan & Tilt)"
+          "invert_pan": "Invert Pan (Left / Right)",
+          "invert_tilt": "Invert Tilt (Up / Down)"
         }
       }
     }
