@@ -85,15 +85,11 @@ class YooseePtzConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> YooseePtzOptionsFlowHandler:
         """Get the options flow for this handler."""
-        return YooseePtzOptionsFlowHandler(config_entry)
+        return YooseePtzOptionsFlowHandler()
 
 
 class YooseePtzOptionsFlowHandler(config_entries.OptionsFlow):
     """Handle options flow for Yoosee ONVIF PTZ."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
         """Manage the options."""
