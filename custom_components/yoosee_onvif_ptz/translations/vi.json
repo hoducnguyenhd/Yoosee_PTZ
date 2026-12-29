@@ -1,6 +1,4 @@
-import json
-
-vi_translation = {
+{
   "config": {
     "step": {
       "user": {
@@ -33,8 +31,3 @@ vi_translation = {
     }
   }
 }
-
-with open("vi.json", "w", encoding="utf-8") as f:
-    json.dump(vi_translation, f, ensure_ascii=False, indent=2)
-
-print("vi.json created successfully.")
