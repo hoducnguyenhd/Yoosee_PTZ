@@ -1,0 +1,17 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Yoosee ONVIF PTZ Camera",
+        "data": {
+          "name": "Name",
+          "host": "IP / Host",
+          "port": "ONVIF Port",
+          "profile_token": "Profile Token",
+          "default_speed": "Default Speed",
+          "default_duration": "Default Pulse Duration (s)"
+        }
+      }
+    }
+  }
+}
