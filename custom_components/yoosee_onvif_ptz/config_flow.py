@@ -10,9 +10,11 @@ from homeassistant.data_entry_flow import FlowResult
 from .const import (
     CONF_DEFAULT_DURATION,
     CONF_DEFAULT_SPEED,
+    CONF_INVERT_PTZ,
     CONF_PORT,
     CONF_PROFILE_TOKEN,
     DEFAULT_DURATION,
+    DEFAULT_INVERT_PTZ,
     DEFAULT_PORT,
     DEFAULT_PROFILE_TOKEN,
     DEFAULT_SPEED,
@@ -53,6 +55,9 @@ class YooseePtzConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     CONF_DEFAULT_DURATION: float(
                         user_input.get(CONF_DEFAULT_DURATION, DEFAULT_DURATION)
                     ),
+                    CONF_INVERT_PTZ: bool(
+                        user_input.get(CONF_INVERT_PTZ, DEFAULT_INVERT_PTZ)
+                    ),
                 },
             )
 
@@ -70,6 +75,9 @@ class YooseePtzConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(
                     CONF_DEFAULT_DURATION, default=DEFAULT_DURATION
                 ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=10.0)),
+                vol.Optional(
+                    CONF_INVERT_PTZ, default=DEFAULT_INVERT_PTZ
+                ): bool,
             }
         )
 
@@ -100,6 +108,9 @@ class YooseePtzOptionsFlowHandler(config_entries.OptionsFlow):
                     CONF_PROFILE_TOKEN: user_input[CONF_PROFILE_TOKEN].strip(),
                     CONF_DEFAULT_SPEED: float(user_input[CONF_DEFAULT_SPEED]),
                     CONF_DEFAULT_DURATION: float(user_input[CONF_DEFAULT_DURATION]),
+                    CONF_INVERT_PTZ: bool(
+                        user_input.get(CONF_INVERT_PTZ, DEFAULT_INVERT_PTZ)
+                    ),
                 },
             )
 
@@ -118,6 +129,10 @@ class YooseePtzOptionsFlowHandler(config_entries.OptionsFlow):
                     CONF_DEFAULT_DURATION,
                     default=float(opts.get(CONF_DEFAULT_DURATION, DEFAULT_DURATION)),
                 ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=10.0)),
+                vol.Optional(
+                    CONF_INVERT_PTZ,
+                    default=bool(opts.get(CONF_INVERT_PTZ, DEFAULT_INVERT_PTZ)),
+                ): bool,
             }
         )
 
