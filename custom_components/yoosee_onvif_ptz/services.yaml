@@ -1,0 +1,52 @@
+move:
+  name: Move PTZ
+  description: Move one or more Yoosee PTZ cameras via ONVIF SOAP and optionally stop after duration.
+  target:
+    device:
+      integration: yoosee_onvif_ptz
+  fields:
+    direction:
+      name: Direction
+      required: false
+      selector:
+        select:
+          options:
+            - up
+            - down
+            - left
+            - right
+            - stop
+    x:
+      name: Pan velocity (x)
+      required: false
+      selector:
+        number:
+          min: -1
+          max: 1
+          step: 0.05
+    y:
+      name: Tilt velocity (y)
+      required: false
+      selector:
+        number:
+          min: -1
+          max: 1
+          step: 0.05
+    speed:
+      name: Speed
+      required: false
+      default: 0.5
+      selector:
+        number:
+          min: 0.05
+          max: 1
+          step: 0.05
+    duration:
+      name: Duration (seconds)
+      required: false
+      description: Set 0 to move continuously until stop is called.
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 0.05
